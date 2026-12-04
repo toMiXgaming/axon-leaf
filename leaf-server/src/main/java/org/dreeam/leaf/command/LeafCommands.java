@@ -25,5 +25,6 @@ public final class LeafCommands {
 
     public static void registerCommands(final MinecraftServer server) {
         COMMANDS.forEach((s, command) -> server.server.getCommandMap().register(s, "Leaf", command));
+        org.dreeam.leaf.util.AxonLagReporter.start(server); // AxonLeaf - lag report watcher
     }
 }
