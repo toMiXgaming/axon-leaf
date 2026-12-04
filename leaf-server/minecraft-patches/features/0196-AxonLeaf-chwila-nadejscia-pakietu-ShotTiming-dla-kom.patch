@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 15:18:59 +0000
+Subject: [PATCH] AxonLeaf: chwila nadejscia pakietu (ShotTiming) dla
+ kompensacji strzalu
+
+
+diff --git a/net/minecraft/network/protocol/PacketUtils.java b/net/minecraft/network/protocol/PacketUtils.java
+index e65c62dbe4c1560ae153e4c4344e9194c783a2f4..d068ab308e6cc6d6f8e3610e33730359a26a744d 100644
+--- a/net/minecraft/network/protocol/PacketUtils.java
++++ b/net/minecraft/network/protocol/PacketUtils.java
+@@ -20,9 +20,11 @@ public class PacketUtils {
+ 
+     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T processor, BlockableEventLoop<?> executor) throws RunningOnDifferentThreadException {
+         if (!executor.isSameThread()) {
++            final long axonArrivalNanos = System.nanoTime(); // AxonLeaf - chwila nadejścia pakietu (ShotTiming)
+             executor.executeIfPossible(() -> {
+                 if (processor instanceof net.minecraft.server.network.ServerCommonPacketListenerImpl serverCommonPacketListener && serverCommonPacketListener.processedDisconnect) return; // Paper - Don't handle sync packets for kicked players
+                 if (processor.shouldHandleMessage(packet)) {
++                    org.dreeam.leaf.axon.ShotTiming.begin(axonArrivalNanos); // AxonLeaf
+                     try {
+                         packet.handle(processor);
+                     } catch (Exception var4) {
+@@ -31,6 +33,8 @@ public class PacketUtils {
+                         }
+ 
+                         processor.onPacketError(packet, var4);
++                    } finally {
++                        org.dreeam.leaf.axon.ShotTiming.end(); // AxonLeaf
+                     }
+                 } else {
+                     LOGGER.debug("Ignoring packet due to disconnection: {}", packet);
