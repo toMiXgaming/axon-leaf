@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 4 Dec 2026 12:13:59 +0000
+Subject: [PATCH] AxonLeaf: limit mobow na chunk (farmowe zrodla spawnu)
+
+
+diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
+index 69c233a96a014d907440a5d57f1e6ae06434f2c0..6c04e9df496aabe8614f3919996ef95862833845 100644
+--- a/net/minecraft/server/level/ServerLevel.java
++++ b/net/minecraft/server/level/ServerLevel.java
+@@ -1772,6 +1772,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
+                 return true;
+             }
+             // Paper end - capture all item additions to the world
++            if (org.dreeam.leaf.util.AxonEntityLimiter.shouldReject(this, entity, spawnReason)) return false; // AxonLeaf - per-chunk mob limit
+             // SPIGOT-6415: Don't call spawn event when reason is null. For example when an entity teleports to a new world.
+             if (spawnReason != null && !org.bukkit.craftbukkit.event.CraftEventFactory.doEntityAddEventCalling(this, entity, spawnReason)) {
+                 return false;
